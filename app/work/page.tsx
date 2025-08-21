@@ -2,15 +2,40 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Camera, Video, Palette, ArrowLeft, Play, ImageIcon, ExternalLink, Calendar, User, Tag } from "lucide-react"
+import {
+  Camera,
+  Video,
+  Palette,
+  ArrowLeft,
+  Play,
+  ImageIcon,
+  ExternalLink,
+  Calendar,
+  User,
+  Tag,
+  ChevronUp,
+} from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 export default function WorkPage() {
+  const [showScrollTop, setShowScrollTop] = useState(false)
+
   useEffect(() => {
     window.scrollTo(0, 0)
+
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 300)
+    }
+
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
   }, [])
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   return (
     <div className="min-h-screen bg-black relative overflow-hidden">
@@ -406,6 +431,16 @@ export default function WorkPage() {
           </div>
         </footer>
       </div>
+
+      {showScrollTop && (
+        <button
+          onClick={scrollToTop}
+          className="fixed bottom-8 right-8 z-50 bg-gradient-to-r from-amber-500 to-yellow-500 text-black p-3 rounded-full shadow-lg hover:from-amber-600 hover:to-yellow-600 hover:scale-110 transform transition-all duration-300 animate-pulse-glow"
+          aria-label="Scroll to top"
+        >
+          <ChevronUp className="h-6 w-6" />
+        </button>
+      )}
     </div>
   )
 }
