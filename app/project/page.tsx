@@ -31,16 +31,16 @@ export default function ProjectPage() {
   const [showScrollTop, setShowScrollTop] = useState(false)
 
   useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
+
+  useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 300)
     }
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }
 
   const handleServiceChange = (service: string, checked: boolean) => {
     if (checked) {
@@ -446,7 +446,7 @@ export default function ProjectPage() {
         {/* Scroll to Top Button */}
         {showScrollTop && (
           <button
-            onClick={scrollToTop}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="fixed bottom-8 right-8 z-50 bg-amber-500 hover:bg-amber-600 text-black p-3 rounded-full shadow-lg hover:scale-110 transform transition-all duration-300"
             aria-label="Scroll to top"
           >
