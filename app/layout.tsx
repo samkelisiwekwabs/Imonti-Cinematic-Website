@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   description:
     "Professional photography, videography, and graphic design services in Eastern Cape, South Africa. Specializing in culturally significant content and cinematic storytelling.",
   generator: "v0.app",
+  icons: {
+    icon: "/images/icu-logo.png",
+    shortcut: "/images/icu-logo.png",
+    apple: "/images/icu-logo.png",
+  },
 }
 
 export default function RootLayout({
