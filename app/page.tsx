@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -24,13 +24,25 @@ import {
   Instagram,
   MessageCircle,
   ChevronUp,
+  Menu, X,Volume2, VolumeX,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
 export default function HomePage() {
-  const [showScrollTop, setShowScrollTop] = useState(false)
 
+  const [isMuted, setIsMuted] = useState(true)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      videoRef.current.muted = !videoRef.current.muted
+      setIsMuted(videoRef.current.muted)
+    }
+  }
+  const [showScrollTop, setShowScrollTop] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
+  const toggleMenu = () => setIsOpen(!isOpen);
   useEffect(() => {
     window.scrollTo(0, 0)
 
@@ -118,60 +130,63 @@ export default function HomePage() {
       </div>
 
       <div className="relative z-10">
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-xl border-b border-amber-400/30 shadow-2xl shadow-amber-400/10 transition-all duration-300">
+         <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-xl border-b border-amber-400/30 shadow-2xl shadow-amber-400/10 transition-all duration-300">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between py-4">
+              {/* Logo */}
               <div className="flex items-center gap-3">
-                <div>
-                  <Image
-                    src="/images/icu-logo.png"
-                    alt="Imonti Cinematic Unit Logo"
-                    width={48}
-                    height={48}
-                    className="object-contain drop-shadow-lg"
-                  />
+                  <Link href="/">
+                  <a>
+                      <Image
+                        src="/images/icu-logo.png"
+                        alt="Imonti Cinematic Unit Logo"
+                        width={48}
+                        height={48}
+                        className="object-contain drop-shadow-lg"
+                      />
+                    </a>
+                  </Link>
                 </div>
+
+              {/* Desktop Menu */}
+              <div className="hidden md:flex items-center gap-6">
+                {["About", "Services", "Testimonials", "Team", "Contact"].map((link) => (
+                  <a
+                    key={link}
+                    href={`#${link.toLowerCase()}`}
+                    className="text-white hover:text-amber-400 transition-all duration-300 hover:scale-105 transform relative group text-sm"
+                  >
+                    {link}
+                    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 group-hover:w-full transition-all duration-300"></span>
+                  </a>
+                ))}
               </div>
-              <div className="flex items-center gap-6">
-                <a
-                  href="#about"
-                  className="text-white hover:text-amber-400 transition-all duration-300 hover:scale-105 transform relative group text-sm"
-                >
-                  About
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 group-hover:w-full transition-all duration-300"></span>
-                </a>
-                <a
-                  href="#services"
-                  className="text-white hover:text-amber-400 transition-all duration-300 hover:scale-105 transform relative group text-sm"
-                >
-                  Services
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 group-hover:w-full transition-all duration-300"></span>
-                </a>
-                <a
-                  href="#testimonials"
-                  className="text-white hover:text-amber-400 transition-all duration-300 hover:scale-105 transform relative group text-sm"
-                >
-                  Testimonials
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 group-hover:w-full transition-all duration-300"></span>
-                </a>
-                <a
-                  href="#team"
-                  className="text-white hover:text-amber-400 transition-all duration-300 hover:scale-105 transform relative group text-sm"
-                >
-                  Team
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 group-hover:w-full transition-all duration-300"></span>
-                </a>
-                <a
-                  href="#contact"
-                  className="text-white hover:text-amber-400 transition-all duration-300 hover:scale-105 transform relative group text-sm"
-                >
-                  Contact
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 group-hover:w-full transition-all duration-300"></span>
-                </a>
+
+              {/* Mobile Menu Button */}
+              <div className="md:hidden">
+                <button onClick={toggleMenu} className="text-white">
+                  {isOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
               </div>
             </div>
+
+            {/* Mobile Menu */}
+            {isOpen && (
+              <div className="md:hidden flex flex-col gap-4 py-4">
+                {["About", "Services", "Testimonials", "Team", "Contact"].map((link) => (
+                  <a
+                    key={link}
+                    href={`#${link.toLowerCase()}`}
+                    className="text-white hover:text-amber-400 transition-all duration-300 text-lg"
+                    onClick={() => setIsOpen(false)} // close menu on click
+                  >
+                    {link}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
-        </nav>
+         </nav>
 
         <section className="relative py-20 lg:py-32 pt-40 bg-black">
           <div className="absolute inset-0 overflow-hidden">
@@ -275,8 +290,29 @@ export default function HomePage() {
               <h2 className="text-3xl lg:text-4xl font-bold text-center mb-12 font-serif bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
                 About Imonti Cinematic Unit
               </h2>
-
-              <div className="grid md:grid-cols-2 gap-8 mb-12">
+                <h3 className="text-3xl lg:text-4xl font-bold text-center mb-12 font-serif bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
+                    Creative movement
+                </h3>
+                 
+                <div className="grid md:grid-cols-1 gap-8 mb-12">              
+            
+                <Card className="hover-lift bg-gradient-to-br from-gray-900/80 to-black/60 border border-amber-500/30 hover:border-amber-400/60 transition-all duration-500 backdrop-blur-sm shadow-xl shadow-amber-500/10">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
+                      <Star className="h-5 w-5 text-amber-400" />
+                       Celebrating youth creativity
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-white leading-relaxed">
+                     IMONTI CINEMATIC UNIT is more than just a company; it's a vibrant movement celebrating the limitless potential of youth creativity. Based in East London, we invite you to embark on an exhilarating journey of innovation and artistic exploration with us. Our diverse team of experts in photography, videography, makeup artistry, and graphic design collaborates to deliver holistic content that resonates with audiences of all kinds. Let us be your creative partners, storytellers, and visionaries as we shape the future of digital content, one masterpiece at a time.
+             
+                    </p>
+                  </CardContent>
+                </Card> 
+                </div>
+              <div className="grid md:grid-cols-2 gap-8 mb-12">              
+            
                 <Card className="hover-lift bg-gradient-to-br from-gray-900/80 to-black/60 border border-amber-500/30 hover:border-amber-400/60 transition-all duration-500 backdrop-blur-sm shadow-xl shadow-amber-500/10">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
@@ -347,50 +383,79 @@ export default function HomePage() {
               <h2 className="text-3xl lg:text-4xl font-bold text-center mb-12 font-serif text-amber-400">
                 Our Services
               </h2>
-
-              <div className="grid md:grid-cols-3 gap-8 mb-12">
-                <Card className="text-center hover-lift bg-gradient-to-br from-gray-800 to-black border-amber-500/20 hover:border-amber-500 transition-all duration-300">
-                  <CardHeader>
-                    <div className="bg-amber-500/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 hover:bg-amber-500/30 transition-colors duration-300">
-                      <Camera className="h-8 w-8 text-amber-500" />
-                    </div>
-                    <CardTitle className="text-amber-400">Photography</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-400">
-                      Professional photography services for events, portraits, corporate, and artistic projects.
-                    </p>
-                  </CardContent>
+              <div className="flex justify-center gap-8 mb-12 flex-wrap">
+                {/* Photography Card */}
+                <Card className="flex-shrink-0 w-80 bg-black border-amber-500/20 hover:border-amber-500 transition-all duration-300 transform hover:-translate-y-2 hover:scale-105 hover-lift">
+                  <div className="relative w-full h-48 overflow-hidden">
+                    <Image
+                      src="/images/NV3A9664-Enhanced-SR1.jpg"
+                      alt="Photography"
+                      fill
+                      className="object-cover opacity-70 hover:opacity-90 transition-opacity duration-300"
+                    />
+                  </div>
+                  <div className="p-4 text-center">
+                    <CardTitle className="text-amber-400 text-xl mb-2">Photography</CardTitle>
+                    <CardContent>
+                      <p className="text-gray-200 text-sm">
+                        Professional photography services for events, portraits, corporate, and artistic projects.
+                      </p>
+                    </CardContent>
+                  </div>
                 </Card>
 
-                <Card className="text-center hover-lift bg-gradient-to-br from-gray-800 to-black border-amber-500/20 hover:border-amber-500 transition-all duration-300">
-                  <CardHeader>
-                    <div className="bg-amber-500/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 hover:bg-amber-500/30 transition-colors duration-300">
-                      <Video className="h-8 w-8 text-amber-500" />
-                    </div>
-                    <CardTitle className="text-amber-400">Videography</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-400">
-                      Cinematic videography and film production for documentaries, commercials, and creative content.
-                    </p>
-                  </CardContent>
+                {/* Videography Card */}
+                <Card className="flex-shrink-0 w-80 bg-black border-amber-500/20 hover:border-amber-500 transition-all duration-300 transform hover:-translate-y-2 hover:scale-105 hover-lift">
+                  <div className="relative w-full h-48 overflow-hidden">
+                    <video
+                      ref={videoRef}
+                      src="/videos/also video.mp4"
+                      autoPlay
+                      loop
+                      muted={isMuted}
+                      className="w-full h-full object-cover opacity-70 hover:opacity-90 transition-opacity duration-300"
+                    />
+                    
+                    {/* Mute/Unmute button */}
+                    <button
+                      onClick={toggleMute}
+                      className="absolute bottom-4 right-4 p-2 bg-black/50 rounded-full text-white hover:bg-black/70 transition"
+                    >
+                      {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                    </button>
+                  </div>
+                  <div className="p-4 text-center">
+                    <CardTitle className="text-amber-400 text-xl mb-2">Videography</CardTitle>
+                    <CardContent>
+                      <p className="text-gray-200 text-sm">
+                        Cinematic videography and film production for documentaries, commercials, and creative content.
+                      </p>
+                    </CardContent>
+                  </div>
                 </Card>
 
-                <Card className="text-center hover-lift bg-gradient-to-br from-gray-800 to-black border-amber-500/20 hover:border-amber-500 transition-all duration-300">
-                  <CardHeader>
-                    <div className="bg-amber-500/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 hover:bg-amber-500/30 transition-colors duration-300">
-                      <Palette className="h-8 w-8 text-amber-500" />
-                    </div>
-                    <CardTitle className="text-amber-400">Graphic Design</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-400">
-                      Creative graphic design solutions for branding, marketing materials, and digital content.
-                    </p>
-                  </CardContent>
+                {/* Graphic Design Card */}
+                <Card className="flex-shrink-0 w-80 bg-black border-amber-500/20 hover:border-amber-500 transition-all duration-300 transform hover:-translate-y-2 hover:scale-105 hover-lift">
+                  <div className="relative w-full h-48 overflow-hidden">
+                    <Image
+                      src="/images/icu-logo.png"
+                      alt="Graphic Design"
+                      fill
+                      className="object-cover opacity-70 hover:opacity-90 transition-opacity duration-300"
+                    />
+                  </div>
+                  <div className="p-4 text-center">
+                    <CardTitle className="text-amber-400 text-xl mb-2">Graphic Design</CardTitle>
+                    <CardContent>
+                      <p className="text-gray-200 text-sm">
+                        Creative graphic design solutions for branding, marketing materials, and digital content.
+                      </p>
+                    </CardContent>
+                  </div>
                 </Card>
               </div>
+
+
 
               <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 rounded-lg p-8 border border-amber-400/20">
                 <h3 className="text-2xl font-bold mb-6 text-center font-serif text-amber-400">Why Choose Us?</h3>
@@ -439,36 +504,88 @@ export default function HomePage() {
 
               {/* Portfolio Categories */}
               <div className="grid md:grid-cols-3 gap-8 mb-12">
-                <Card className="group hover-lift bg-gradient-to-br from-gray-900 to-gray-800 border-amber-500/20 hover:border-amber-500 transition-all duration-300 overflow-hidden">
-                  <div className="relative h-48 bg-gradient-to-br from-amber-500/20 to-gray-900/20 flex items-center justify-center">
-                    <Camera className="h-16 w-16 text-amber-500 group-hover:scale-110 transition-transform duration-300" />
-                    <div className="absolute top-4 right-4">
+         <Card className="group flex-shrink-0 w-80 bg-gradient-to-br from-gray-900 to-gray-800 border-amber-500/20 hover:border-amber-500 transition-all duration-300 transform hover:-translate-y-2 hover:scale-105 hover-lift overflow-hidden">
+                  {/* Top: Tiled Images */}
+                  <div className="relative w-full h-48 grid grid-cols-2 grid-rows-2 gap-1 overflow-hidden bg-gray-900/10">
+                    <Image
+                      src="/images/imonti cinematic unit 1 LU.jpg"
+                      alt="Project 1"
+                      fill
+                      className="object-contain"
+                      style={{ gridColumn: '1 / 2', gridRow: '1 / 2' }}
+                    />
+                    <Image
+                      src="/images/IMONTI CINEMATIC UNIT LEE 5.jpg"
+                      alt="Project 2"
+                      fill
+                      className="object-contain"
+                      style={{ gridColumn: '2 / 3', gridRow: '1 / 2' }}
+                    />
+                    <Image
+                      src="/images/loco test 7.jpg"
+                      alt="Project 3"
+                      fill
+                      className="object-contain"
+                      style={{ gridColumn: '1 / 2', gridRow: '2 / 3' }}
+                    />
+                    <Image
+                      src="/images/loco test 2.jpg"
+                      alt="Project 4"
+                      fill
+                      className="object-contain"
+                      style={{ gridColumn: '2 / 3', gridRow: '2 / 3' }}
+                    />
+
+                    {/* Optional overlay icon */}
+                    <div className="absolute top-4 right-4 z-10">
                       <Play className="h-6 w-6 text-gray-900 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>
                   </div>
-                  <CardHeader>
+
+                  {/* Bottom: Title & Description */}
+                  <CardHeader className="p-4 text-center relative z-10">
                     <CardTitle className="text-amber-400">Photography Projects</CardTitle>
                     <CardDescription className="text-gray-400">
                       Corporate events, portraits, and artistic photography
                     </CardDescription>
                   </CardHeader>
-                  <CardContent>
+
+                  <CardContent className="p-4 relative z-10">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-400">25+ Projects</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-amber-500 hover:text-amber-400 hover:bg-amber-500"
-                      >
-                        View Gallery
-                      </Button>
+                      <Link href="/work">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-amber-500 hover:text-amber-400 hover:bg-amber-500"
+                        >
+                          View Gallery
+                        </Button>
+                      </Link>
                     </div>
                   </CardContent>
                 </Card>
 
+
+
                 <Card className="group hover-lift bg-gradient-to-br from-gray-900 to-gray-800 border-amber-500/20 hover:border-amber-500 transition-all duration-300 overflow-hidden">
                   <div className="relative h-48 bg-gradient-to-br from-amber-500/20 to-gray-900/20 flex items-center justify-center">
-                    <Video className="h-16 w-16 text-amber-500 group-hover:scale-110 transition-transform duration-300" />
+                   <video
+                    ref={videoRef}
+                    src="/videos/AURORA 2024.mp4"
+                    autoPlay
+                    loop
+                    muted={isMuted}
+                    className="w-full h-full object-cover opacity-70 hover:opacity-90 transition-opacity duration-300"
+                  />
+                  
+                  {/* Mute/Unmute button */}
+                  <button
+                    onClick={toggleMute}
+                    className="absolute bottom-4 right-4 p-2 bg-black/50 rounded-full text-white hover:bg-black/70 transition"
+                  >
+                    {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                  </button>
                     <div className="absolute top-4 right-4">
                       <Play className="h-6 w-6 text-gray-900 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>
@@ -482,13 +599,15 @@ export default function HomePage() {
                   <CardContent>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-400">40+ Videos</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-amber-500 hover:text-amber-400 hover:bg-amber-500"
-                      >
-                        Watch Reel
-                      </Button>
+                      <Link href="/work">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-amber-500 hover:text-amber-400 hover:bg-amber-500"
+                        >
+                          Watch Reel
+                        </Button>
+                      </Link>
                     </div>
                   </CardContent>
                 </Card>
@@ -509,19 +628,21 @@ export default function HomePage() {
                   <CardContent>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-400">60+ Designs</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-amber-500 hover:text-amber-400 hover:bg-amber-500"
-                      >
-                        View Designs
-                      </Button>
+                       <Link href="/work">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-amber-500 hover:text-amber-400 hover:bg-amber-500"
+                        >
+                          View Designs
+                        </Button>
+                      </Link>
                     </div>
                   </CardContent>
                 </Card>
               </div>
 
-              <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 rounded-lg p-8 border border-amber-400/20">
+             {/* <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 rounded-lg p-8 border border-amber-400/20">
                 <h3 className="text-2xl font-bold mb-6 text-center font-serif text-amber-400">Featured Projects</h3>
                 <div className="grid md:grid-cols-2 gap-8">
                   <div className="space-y-4">
@@ -544,7 +665,7 @@ export default function HomePage() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </div>*/}
             </div>
           </div>
         </section>
@@ -885,19 +1006,19 @@ export default function HomePage() {
                     <h4 className="font-semibold text-amber-400 mb-4">Follow Us</h4>
                     <div className="flex gap-4">
                       <a
-                        href="#"
+                        href="https://shorturl.at/C70cu"
                         className="bg-blue-600/20 hover:bg-blue-600/30 rounded-full p-3 transition-all duration-300 hover:scale-110 group"
                       >
                         <Facebook className="h-5 w-5 text-blue-400 group-hover:text-blue-300" />
                       </a>
                       <a
-                        href="#"
+                        href="https://shorturl.at/SYnXV"
                         className="bg-pink-600/20 hover:bg-pink-600/30 rounded-full p-3 transition-all duration-300 hover:scale-110 group"
                       >
                         <Instagram className="h-5 w-5 text-pink-400 group-hover:text-pink-300" />
                       </a>
                       <a
-                        href="#"
+                        href="https://wa.me/27787803874"
                         className="bg-green-600/20 hover:bg-green-600/30 rounded-full p-3 transition-all duration-300 hover:scale-110 group"
                       >
                         <MessageCircle className="h-5 w-5 text-green-400 group-hover:text-green-300" />

@@ -2,6 +2,8 @@
 
 import type React from "react"
 
+import emailjs from "@emailjs/browser"
+import {Toaster, toast} from "react-hot-toast";
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -29,6 +31,7 @@ export default function ProjectPage() {
   })
 
   const [showScrollTop, setShowScrollTop] = useState(false)
+  const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -42,26 +45,51 @@ export default function ProjectPage() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const handleServiceChange = (service: string, checked: boolean) => {
-    if (checked) {
-      setFormData((prev) => ({
-        ...prev,
-        services: [...prev.services, service],
-      }))
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        services: prev.services.filter((s) => s !== service),
-      }))
-    }
-  }
+    const handleServiceChange = (service: string, checked: boolean) => {
+    setFormData(prev => ({
+      ...prev,
+      services: checked
+        ? [...prev.services, service]
+        : prev.services.filter(s => s !== service),
+    }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // Handle form submission here
-    console.log("Form submitted:", formData)
-    alert("Thank you for your inquiry! We'll get back to you within 24 hours.")
-  }
+
+    const promise = emailjs
+      .send(
+        "service_b8vl9ja",   // replace with your EmailJS service ID
+        "template_n71dm5e",  // replace with your EmailJS template ID
+        formData,
+        "YJ_CvJZ4R11_D893V"    // replace with your EmailJS public key
+      );
+
+    toast.promise(
+    promise,
+    {
+      loading: "📨 Sending message...",
+      success: "✅ Message sent successfully!",
+      error: "❌ Something went wrong. Please try again.",
+    }
+  );
+
+  promise.then(() => {
+    setFormData({
+      name: "",
+      email: "",
+      phone: "",
+      company: "",
+      projectType: "",
+      otherProjectType: "",
+      services: [],
+      timeline: "",
+      description: "",
+      inspiration: "",
+    });
+  }).finally(() => setIsSending(false));
+};
+      
 
   return (
     <div className="min-h-screen bg-black relative overflow-hidden">
@@ -120,7 +148,7 @@ export default function ProjectPage() {
             </div>
           </div>
         </section>
-
+      <Toaster position="top-right" reverseOrder={false} />
         {/* Project Form */}
         <section className="py-20 bg-gradient-to-br from-gray-800 to-black">
           <div className="container mx-auto px-4">
@@ -140,9 +168,7 @@ export default function ProjectPage() {
                         {/* Personal Information */}
                         <div className="grid md:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="name" className="text-amber-400">
-                              Full Name *
-                            </Label>
+                            <Label htmlFor="name" className="text-amber-400">Full Name *</Label>
                             <Input
                               id="name"
                               value={formData.name}
@@ -152,9 +178,7 @@ export default function ProjectPage() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="email" className="text-amber-400">
-                              Email Address *
-                            </Label>
+                            <Label htmlFor="email" className="text-amber-400">Email Address *</Label>
                             <Input
                               id="email"
                               type="email"
@@ -168,9 +192,7 @@ export default function ProjectPage() {
 
                         <div className="grid md:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="phone" className="text-amber-400">
-                              Phone Number
-                            </Label>
+                            <Label htmlFor="phone" className="text-amber-400">Phone Number</Label>
                             <Input
                               id="phone"
                               value={formData.phone}
@@ -179,9 +201,7 @@ export default function ProjectPage() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="company" className="text-amber-400">
-                              Company/Organization
-                            </Label>
+                            <Label htmlFor="company" className="text-amber-400">Company/Organization</Label>
                             <Input
                               id="company"
                               value={formData.company}
@@ -227,33 +247,21 @@ export default function ProjectPage() {
                           <Label className="text-amber-400">Services Needed *</Label>
                           <div className="grid md:grid-cols-3 gap-4">
                             <div className="flex items-center space-x-2">
-                              <Checkbox
-                                id="photography"
-                                onCheckedChange={(checked) => handleServiceChange("photography", checked as boolean)}
-                              />
+                              <Checkbox id="photography" onCheckedChange={(checked) => handleServiceChange("Photography", checked as boolean)} />
                               <Label htmlFor="photography" className="text-white flex items-center gap-2">
-                                <Camera className="h-4 w-4 text-amber-400" />
-                                Photography
+                                <Camera className="h-4 w-4 text-amber-400" /> Photography
                               </Label>
                             </div>
                             <div className="flex items-center space-x-2">
-                              <Checkbox
-                                id="videography"
-                                onCheckedChange={(checked) => handleServiceChange("videography", checked as boolean)}
-                              />
+                              <Checkbox id="videography" onCheckedChange={(checked) => handleServiceChange("Videography", checked as boolean)} />
                               <Label htmlFor="videography" className="text-white flex items-center gap-2">
-                                <Video className="h-4 w-4 text-amber-400" />
-                                Videography
+                                <Video className="h-4 w-4 text-amber-400" /> Videography
                               </Label>
                             </div>
                             <div className="flex items-center space-x-2">
-                              <Checkbox
-                                id="design"
-                                onCheckedChange={(checked) => handleServiceChange("design", checked as boolean)}
-                              />
+                              <Checkbox id="design" onCheckedChange={(checked) => handleServiceChange("Graphic Design", checked as boolean)} />
                               <Label htmlFor="design" className="text-white flex items-center gap-2">
-                                <Palette className="h-4 w-4 text-amber-400" />
-                                Graphic Design
+                                <Palette className="h-4 w-4 text-amber-400" /> Graphic Design
                               </Label>
                             </div>
                           </div>
@@ -278,9 +286,7 @@ export default function ProjectPage() {
 
                         {/* Project Description */}
                         <div className="space-y-2">
-                          <Label htmlFor="description" className="text-amber-400">
-                            Project Description *
-                          </Label>
+                          <Label htmlFor="description" className="text-amber-400">Project Description *</Label>
                           <Textarea
                             id="description"
                             value={formData.description}
@@ -293,9 +299,7 @@ export default function ProjectPage() {
 
                         {/* Inspiration */}
                         <div className="space-y-2">
-                          <Label htmlFor="inspiration" className="text-amber-400">
-                            Inspiration & References
-                          </Label>
+                          <Label htmlFor="inspiration" className="text-amber-400">Inspiration & References</Label>
                           <Textarea
                             id="inspiration"
                             value={formData.inspiration}
@@ -310,15 +314,14 @@ export default function ProjectPage() {
                           size="lg"
                           className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black hover:from-amber-600 hover:to-yellow-600 hover:scale-105 transform transition-all duration-300"
                         >
-                          <Send className="h-4 w-4 mr-2" />
-                          Submit Project Inquiry
+                          <Send className="h-4 w-4 mr-2" /> Submit Project Inquiry
                         </Button>
                       </form>
                     </CardContent>
                   </Card>
                 </div>
 
-                {/* Sidebar */}
+            {/* Sidebar */}
                 <div className="space-y-6">
                   {/* Contact Info */}
                   <Card className="bg-gradient-to-br from-gray-900 to-gray-800 border-amber-500/20">
